@@ -12,6 +12,7 @@ export const sessions = {
   'error.noSessionDir': 'the session directory no longer exists: {path}',
   'error.noConversationDir': 'the conversation directory no longer exists: {path}',
   title: 'Sessions',
+  closeAsleep: 'Close sleeping sessions ({n})',
   'files.toggle': 'Session files (Ctrl+B)',
   'list.aria': 'Sessions of the project',
   'list.empty': 'Empty',
@@ -30,6 +31,8 @@ export const sessions = {
   'close.aria': 'Close the session “{name}”',
   'menu.rename': 'Rename',
   'menu.rename.hint': 'double click',
+  'menu.sleep': 'Put to sleep',
+  'menu.sleep.hint': 'stops the agent, keeps the conversation',
   'menu.close.hint': 'middle button',
   /** how many terminal tabs a session holds; a badge, so the wording is as short as it can be */
   tabCount: { one: '{count} tab', other: '{count} tabs' },
@@ -53,7 +56,7 @@ export const sessions = {
   'children.expand': 'Show the sessions it opened',
   /** a permission prompt of a tab in this session, answered from the list; see `PermissionCard` */
   'permission.aria': 'Permission asked in {tab}',
-  'permission.title': '{tab} asks to use {tool}. Answer here or in the terminal: the first answer counts.',
+  'permission.title': '{tab} asks to use {tool}. Answer here: the terminal shows no prompt while this card is up.',
   'permission.allow': 'Allow',
   'permission.deny': 'Deny',
 } as const

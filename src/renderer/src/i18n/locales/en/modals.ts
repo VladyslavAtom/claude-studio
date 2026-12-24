@@ -31,6 +31,13 @@ export const modals = {
   'startup.all': 'Start all of them',
   'startup.none': 'Leave them asleep',
 
+  'closeAsleep.title': 'Close sleeping sessions',
+  'closeAsleep.hint': {
+    one: '{count} session with no running agent will be closed. Its worktree and branch stay, and it moves to the history.',
+    other:
+      '{count} sessions with no running agent will be closed. Their worktrees and branches stay, and they move to the history.',
+  },
+
   'closeSession.title': 'Close the session “{name}”',
   'closeSession.hint': 'The terminals of the session will be stopped.',
   /** the checkbox reads on into a <code> with the path, so the wording carries its own space */

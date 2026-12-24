@@ -591,6 +591,11 @@ export interface Project {
   sessions: Session[]
   activeSessionId: string | null
   history?: ArchivedSession[]
+  /**
+   * The agent last picked in this project's new-session window (null: the plain shell). Absent:
+   * never chosen, the window starts on the first enabled agent.
+   */
+  lastAgentId?: string | null
 }
 
 /**

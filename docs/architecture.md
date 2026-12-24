@@ -205,9 +205,9 @@ left is removed with its pty (`kill()`), and the whole directory is swept at sta
 
 ### Answering a permission prompt from the session list
 
-A claude tab blocked on a permission prompt in the background shows a card under its session row:
+A claude tab blocked on a permission prompt shows a card under its session row:
 the tool, what it would act on (the command, path or URL, clipped), **Allow** and **Deny**. The
-tab on screen gets none — its prompt is in the terminal.
+tab on screen gets one too: while the hook waits, the CLI draws no prompt of its own.
 
 The contract this stands on (CLI 2.1.312, checked in the binary and in the hooks reference,
 code.claude.com/docs/en/hooks): in an interactive session `PermissionRequest` hooks are started
@@ -230,9 +230,9 @@ So the hook (`<userData>/agent-hooks/permission.sh`, run as `sh <path>`, CLI tim
 Main (`takeHookReport`) offers the newest ask and withdraws older ones — the terminal shows one
 prompt at a time, so an older ask was almost certainly answered there — and withdraws every ask
 on `Stop`. `answerPermission` publishes the answer with `link`, so a second click cannot replace
-the first. The renderer shows a card only while the CLI's state is `waiting` or unknown
-(`lib/status.shownPermission`): a prompt answered in the terminal turns the state to `busy`, and
-the card goes on the next pass. A click clears the tab's `attention` and, where a state is known,
+the first. The renderer shows a card while the CLI's state is `waiting`, `busy` or unknown
+(`lib/status.shownPermission`): the CLI reports `busy` while the hook waits. `shell` and `idle` mean
+the prompt is gone, and the card goes on the next pass. A click clears the tab's `attention` and, where a state is known,
 shows it as working until the next pass reads the CLI's own word.
 
 There is no «always allow» on the card and no action in the desktop notification (Electron
@@ -494,7 +494,9 @@ from the settings, the timer lives in main. At application startup you are asked
 bring up all of them; the choice is remembered.
 
 A tab can also be sent to sleep by hand, from the right-click menu of its tab — offered for an
-agent or a shell tab that is awake. It goes through `pty:sleep`, which kills the process and
+agent or a shell tab that is awake — or from the menu of a session row, for all its awake agents. The ☾
+button over the list closes every sleeping session after a confirmation (`CloseAsleepModal`);
+worktrees and branches stay. It goes through `pty:sleep`, which kills the process and
 emits `pty:slept`, the same two steps in the same order as the timer's own sweep; the renderer
 has one event to react to and cannot tell the two apart afterwards.
 

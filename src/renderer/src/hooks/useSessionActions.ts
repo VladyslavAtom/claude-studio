@@ -221,15 +221,25 @@ export function useSessionActions(): SessionActions {
   const restoreSession = useCallback(
     async (project: Project, archived: ArchivedSession) => {
       const exists = await window.api.fs.exists(archived.cwd)
-      if (!exists) {
+      // A directory deleted from disk (a worktree removed by hand or by an agent) does not stop the
+      // restore: the session comes back in the project folder, without a worktree. Its terminals
+      // start there; the agent resumes by conversation id.
+      if (!exists && !(await window.api.fs.exists(project.path))) {
         setError(t('sessions.error.noSessionDir', { path: archived.cwd }))
         return
       }
+      const cwd = exists ? archived.cwd : project.path
       // the session sat in the history: its directory may no longer be among the registered roots
-      await window.api.files.registerRoot(archived.cwd)
+      await window.api.files.registerRoot(cwd)
       // restored terminals start asleep: their agents resume on click
-      const { closedAt: _closedAt, worktreeRemoved: _removed, ...session } = archived
-      const restored: Session = { ...session, terminals: session.terminals.map((t) => ({ ...t, launched: true })) }
+      const { closedAt: _closedAt, worktreeRemoved: _removed, worktree, worktreeView, ...session } = archived
+      const restored: Session = {
+        ...session,
+        cwd,
+        ...(exists && worktree ? { worktree } : {}),
+        ...(exists && worktreeView ? { worktreeView } : {}),
+        terminals: session.terminals.map((t) => ({ ...t, launched: true })),
+      }
       dispatch({ type: 'sessionRestored', projectId: project.id, session: restored })
     },
     [dispatch, setError, t],

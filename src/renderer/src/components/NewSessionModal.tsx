@@ -74,7 +74,13 @@ export default function NewSessionModal({ project, agents, initialBase, onCancel
   /** git will not hand over a branch another worktree holds: warn before «Create» is pressed */
   const [busyBranch, setBusyBranch] = useState<string | null>(null)
   const enabledAgents = agents.filter((a) => a.enabled)
-  const [agentId, setAgentId] = useState<string | null>(enabledAgents[0]?.id ?? null)
+  const [agentId, setAgentId] = useState<string | null>(() => {
+    // the project's last pick, if it is still there: a disabled or deleted agent falls back to the first
+    const last = project.lastAgentId
+    if (last === null) return null
+    if (last !== undefined && enabledAgents.some((a) => a.id === last)) return last
+    return enabledAgents[0]?.id ?? null
+  })
   const [startPrompt, setStartPrompt] = useState('')
 
   useEffect(() => {

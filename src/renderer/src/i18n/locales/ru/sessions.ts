@@ -9,6 +9,7 @@ export const sessions: SessionsArea = {
   'error.noSessionDir': 'каталог сессии больше не существует: {path}',
   'error.noConversationDir': 'каталог беседы больше не существует: {path}',
   title: 'Сессии',
+  closeAsleep: 'Закрыть заснувшие сессии ({n})',
   'files.toggle': 'Файлы сессии (Ctrl+B)',
   'list.aria': 'Сессии проекта',
   'list.empty': 'Пусто',
@@ -24,6 +25,8 @@ export const sessions: SessionsArea = {
   'close.aria': 'Закрыть сессию «{name}»',
   'menu.rename': 'Переименовать',
   'menu.rename.hint': 'двойной клик',
+  'menu.sleep': 'Усыпить',
+  'menu.sleep.hint': 'останавливает агента, беседа сохраняется',
   'menu.close.hint': 'средняя кнопка',
   // «вкл.» is an abbreviation of «вкладок» and does not agree with the number
   tabCount: { one: '{count} вкл.', few: '{count} вкл.', many: '{count} вкл.', other: '{count} вкл.' },
@@ -66,7 +69,8 @@ export const sessions: SessionsArea = {
   'children.collapse': 'Скрыть открытые ею сессии',
   'children.expand': 'Показать открытые ею сессии',
   'permission.aria': 'Запрос разрешения в {tab}',
-  'permission.title': '{tab} просит разрешения на {tool}. Ответьте здесь или в терминале: считается первый ответ.',
+  'permission.title':
+    '{tab} просит разрешения на {tool}. Ответьте здесь: в терминале запроса нет, пока висит эта карточка.',
   'permission.allow': 'Разрешить',
   'permission.deny': 'Запретить',
 }

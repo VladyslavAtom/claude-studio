@@ -14,6 +14,8 @@ export type Modal =
   | { kind: 'agentHistory' }
   /** `descendants` is taken when the dialog opens: it is what the dialog asks about */
   | { kind: 'closeSession'; project: Project; session: Session; descendants: Session[] }
+  /** the project's sleeping sessions, taken when the dialog opens: it asks about exactly these */
+  | { kind: 'closeAsleep'; project: Project; sessions: Session[] }
   | { kind: 'startup'; agents: number; sessions: number }
 
 export interface UiState {

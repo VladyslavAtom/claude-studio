@@ -117,7 +117,8 @@ describe('shownPermission', () => {
   })
 
   it('hides a prompt the CLI is no longer blocked on: it was answered in the terminal', () => {
-    for (const activity of ['busy', 'shell', 'idle'] as const) expect(shownPermission(ask, activity)).toBeNull()
+    for (const activity of ['shell', 'idle'] as const) expect(shownPermission(ask, activity)).toBeNull()
+    expect(shownPermission(ask, 'busy')).toBe(ask)
   })
 
   it('shows nothing when nothing was offered', () => {

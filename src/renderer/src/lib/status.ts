@@ -62,9 +62,10 @@ export function terminalStatus(input: StatusInput): TerminalStatus {
  *
  * The ask comes from the tab's `PermissionRequest` hook, and nothing tells that hook when the
  * person answers in the terminal instead — so an ask on disk can outlive its prompt. The CLI's
- * own state is what says the prompt is gone: anything but `waiting` means the process is no
- * longer blocked, and a card then would be a button that does nothing (the CLI drops an answer to
- * a settled prompt). With no state at all the ask is believed: it ends with the turn, with a
+ * own state is what says the prompt is gone: `shell` and `idle` mean the process is no longer
+ * blocked, and a card then would be a button that does nothing (the CLI drops an answer to a
+ * settled prompt). `busy` keeps the card: while the `PermissionRequest` hook waits for the window,
+ * the CLI reports `busy` (its spinner says «running PermissionRequest hook»), never `waiting`. With no state at all the ask is believed: it ends with the turn, with a
  * newer prompt, or with the hook's own wait.
  */
 export function shownPermission(
@@ -72,7 +73,7 @@ export function shownPermission(
   activity: AgentActivity | null | undefined,
 ): PermissionAsk | null {
   if (!ask) return null
-  if (activity && activity !== 'waiting') return null
+  if (activity && activity !== 'waiting' && activity !== 'busy') return null
   return ask
 }
 

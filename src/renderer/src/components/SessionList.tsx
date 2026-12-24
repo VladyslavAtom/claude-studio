@@ -49,6 +49,10 @@ interface Props {
   onSelect: (id: string) => void
   onNew: () => void
   onClose: (session: Session) => void
+  /** close every session with no running agent; the window asks first */
+  onCloseAsleep: (sessions: Session[]) => void
+  /** stop one tab's process; its conversation is kept and a click wakes it */
+  onSleepTerminal: (terminalId: string) => void
   onRename: (session: Session, name: string) => void
   onReorder: (from: number, to: number) => void
   onRestore: (archived: ArchivedSession) => void
@@ -118,8 +122,8 @@ function SessionPulse({
 
 /**
  * The permission prompts a session's tabs are blocked on, each with Allow and Deny — so a tab in
- * the background can be answered without switching to it. The tab on screen gets no card: its
- * prompt is right there in the terminal.
+ * the background can be answered without switching to it. The tab on screen gets a card too:
+ * while the hook waits, the CLI draws no prompt of its own, so the terminal shows only «Waiting…».
  *
  * A card is the same prompt the terminal shows, and the CLI takes whichever answer arrives first;
  * the other is dropped, so nothing runs twice. Nothing is ever answered without a click, and there
@@ -128,7 +132,6 @@ function SessionPulse({
  */
 function PermissionCards({
   sessions,
-  onScreen,
   permissions,
   agentActivity,
   onAnswer,
@@ -136,8 +139,6 @@ function PermissionCards({
 }: {
   /** the row's session and, when it is folded, the descendants it hides — as the pulse counts them */
   sessions: Session[]
-  /** the tab on screen in this project, which needs no card */
-  onScreen: string | null
   permissions: Map<string, PermissionAsk>
   agentActivity: Map<string, AgentActivity>
   onAnswer: (terminalId: string, askId: string, answer: PermissionAnswer) => void
@@ -145,7 +146,6 @@ function PermissionCards({
 }): JSX.Element | null {
   const cards = sessions.flatMap((session) =>
     session.terminals.flatMap((tab) => {
-      if (tab.id === onScreen) return []
       const ask = shownPermission(permissions.get(tab.id), agentActivity.get(tab.id))
       return ask ? [{ session, tab, ask }] : []
     }),
@@ -277,6 +277,8 @@ export default function SessionList({
   onSelect,
   onNew,
   onClose,
+  onCloseAsleep,
+  onSleepTerminal,
   onRename,
   onReorder,
   onRestore,
@@ -306,8 +308,8 @@ export default function SessionList({
   }, [project.id, project.activeSessionId])
 
   const history = project.history ?? []
+  const asleep = project.sessions.filter((s) => isAsleep(s, awake))
   const parentName = (id: string | undefined): string => project.sessions.find((p) => p.id === id)?.name ?? ''
-  const onScreen = project.sessions.find((p) => p.id === project.activeSessionId)?.activeTerminalId ?? null
 
   return (
     <aside className="sessions">
@@ -326,6 +328,17 @@ export default function SessionList({
         >
           <TreeIcon />
         </button>
+        {asleep.length > 0 && (
+          <button
+            className="icon-btn"
+            data-testid="close-asleep"
+            onClick={() => onCloseAsleep(asleep)}
+            title={t('sessions.closeAsleep', { n: asleep.length })}
+            aria-label={t('sessions.closeAsleep', { n: asleep.length })}
+          >
+            ☾
+          </button>
+        )}
         <button
           className="icon-btn"
           data-testid="worktrees-open"
@@ -443,7 +456,6 @@ export default function SessionList({
             <SessionWhere session={s} worktrees={worktrees} prs={prs} t={t} />
             <PermissionCards
               sessions={[s, ...hidden]}
-              onScreen={onScreen}
               permissions={permissions}
               agentActivity={agentActivity}
               onAnswer={onAnswerPermission}
@@ -492,6 +504,19 @@ export default function SessionList({
             },
             ...(menuAt.session.worktree && missing.has(menuAt.session.cwd)
               ? [{ label: t('sessions.recreateWorktree'), onPick: () => onRecreate(menuAt.session) }]
+              : []),
+            ...(menuAt.session.terminals.some((x) => x.kind === 'agent' && awake.has(x.id))
+              ? [
+                  {
+                    label: t('sessions.menu.sleep'),
+                    hint: t('sessions.menu.sleep.hint'),
+                    onPick: () => {
+                      for (const x of menuAt.session.terminals) {
+                        if (x.kind === 'agent' && awake.has(x.id)) onSleepTerminal(x.id)
+                      }
+                    },
+                  },
+                ]
               : []),
             {
               label: t('sessions.close'),

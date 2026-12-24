@@ -52,7 +52,7 @@
         <div>
           <h3>Statuses you can trust</h3>
           <p>Every session and tab shows what its agent is doing: <span class="st run">working</span> <span class="st wait">waiting for you</span> <span class="st idle">idle</span>. Claude Code and Codex tabs report it themselves through their hooks; watching the output is only the fallback. A notification and a sound when an agent needs you.</p>
-          <p>A permission prompt in a background tab shows up right in the session list: <b>Allow</b> or <b>Deny</b> without switching to the tab. Answering in the terminal works as usual; whichever comes first wins.</p>
+          <p>A permission prompt shows up right in the session list: <b>Allow</b> or <b>Deny</b> without switching to the tab.</p>
         </div>
         <div class="frame"><a href="img/permission.webp"><img src="img/permission.webp" width="1230" height="380" alt="Sessions with status dots; a permission prompt answered from the session list" loading="lazy"></a></div>
       </div>
@@ -67,7 +67,7 @@
       <div class="feat">
         <div>
           <h3>Restart without losing anything</h3>
-          <p>Projects, sessions and tabs come back after a restart, and you choose: start every agent now or leave them asleep until clicked.</p>
+          <p>Projects, sessions and tabs come back after a restart, and you choose: start every agent now or leave them asleep until clicked. Sleeping sessions can be closed all at once; their worktrees and branches stay.</p>
           <p>Each tab comes back to <b>its own</b> conversation. Plain <code>claude --continue</code> picks the latest conversation in the folder, so two agents in one folder would both land in the same one; here every tab keeps its own conversation id.</p>
         </div>
         <div class="frame"><a href="img/restore.webp"><img src="img/restore.webp" width="620" height="260" alt="Sessions restored: start all of them or leave them asleep" loading="lazy"></a></div>

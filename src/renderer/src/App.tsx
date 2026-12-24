@@ -11,6 +11,7 @@ import ChangesPanel from './components/ChangesPanel'
 import FileTree from './components/FileTree'
 import NewSessionModal from './components/NewSessionModal'
 import CloneModal from './components/CloneModal'
+import CloseAsleepModal from './components/CloseAsleepModal'
 import CloseSessionModal from './components/CloseSessionModal'
 import SettingsPage from './components/SettingsPage'
 import StartupModal from './components/StartupModal'
@@ -226,6 +227,8 @@ function Workspace({
               descendants: descendants(project.sessions, session.id),
             })
           }
+          onSleepTerminal={terminals.sleepTerminal}
+          onCloseAsleep={(list) => openModal({ kind: 'closeAsleep', project, sessions: list })}
           onRename={(session, name) => sessions.renameSession(project, session, name)}
           onReorder={(from, to) => sessions.reorderSessions(project, from, to)}
           onRestore={(archived) => void sessions.restoreSession(project, archived)}
@@ -438,6 +441,7 @@ function ModalHost({ activeProject }: { activeProject: Project | null }): JSX.El
             const project = modal.project
             const created = await sessions.createSession(project, res, true)
             if (!created.ok) return created.message
+            dispatch({ type: 'projectAgentChosen', projectId: project.id, agentId: res.agentId })
             closeModal()
             return null
           }}
@@ -454,6 +458,22 @@ function ModalHost({ activeProject }: { activeProject: Project | null }): JSX.El
           }}
           setBusy={setBusy}
           setError={setError}
+        />
+      )
+
+    case 'closeAsleep':
+      return (
+        <CloseAsleepModal
+          sessions={modal.sessions}
+          onCancel={closeModal}
+          onConfirm={() => {
+            const { project, sessions: list } = modal
+            closeModal()
+            // worktrees and branches stay: a sleeping session may hold work nobody has looked at
+            void (async () => {
+              for (const s of list) await sessions.closeSession(project, s, false, false)
+            })()
+          }}
         />
       )
 

@@ -171,3 +171,12 @@ describe('closing a session that opened others', () => {
     expect(left.every((s) => !('parentId' in s))).toBe(true)
   })
 })
+
+describe('the agent last picked in a project', () => {
+  it('is kept per project, shell (null) included', () => {
+    const state = stateWith([project(), project({ id: 'p2', path: '/other' })])
+    const a = appReducer(state, { type: 'projectAgentChosen', projectId: 'p1', agentId: 'codex' })
+    const b = appReducer(a, { type: 'projectAgentChosen', projectId: 'p2', agentId: null })
+    expect(b.projects.map((p) => p.lastAgentId)).toEqual(['codex', null])
+  })
+})

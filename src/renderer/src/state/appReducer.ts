@@ -31,6 +31,8 @@ export type Action =
   | { type: 'projectSessionsPruned'; projectId: string; sessionIds: string[]; prunedAt: number }
   | { type: 'projectRenamed'; projectId: string; name: string }
   | { type: 'projectColored'; projectId: string; color: ProjectColor | undefined }
+  /** the agent a session was just created with from the new-session window; the next window starts on it */
+  | { type: 'projectAgentChosen'; projectId: string; agentId: string | null }
   | { type: 'projectsReordered'; from: number; to: number }
   | { type: 'sessionCreated'; projectId: string; session: Session }
   | { type: 'sessionActivated'; projectId: string; sessionId: string }
@@ -194,6 +196,9 @@ export function appReducer(state: AppState, action: Action): AppState {
         }
       })
     }
+
+    case 'projectAgentChosen':
+      return withProject(state, action.projectId, (p) => ({ ...p, lastAgentId: action.agentId }))
 
     case 'projectRenamed':
       return withProject(state, action.projectId, (p) => ({ ...p, name: action.name }))

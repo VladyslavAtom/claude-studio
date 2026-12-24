@@ -9,6 +9,7 @@ export const sessions: SessionsArea = {
   'error.noSessionDir': 'каталог сесії більше не існує: {path}',
   'error.noConversationDir': 'каталог бесіди більше не існує: {path}',
   title: 'Сесії',
+  closeAsleep: 'Закрити сплячі сесії ({n})',
   'files.toggle': 'Файли сесії (Ctrl+B)',
   'list.aria': 'Сесії проєкту',
   'list.empty': 'Порожньо',
@@ -24,6 +25,8 @@ export const sessions: SessionsArea = {
   'close.aria': 'Закрити сесію «{name}»',
   'menu.rename': 'Перейменувати',
   'menu.rename.hint': 'подвійний клік',
+  'menu.sleep': 'Приспати',
+  'menu.sleep.hint': 'зупиняє агента, розмова зберігається',
   'menu.close.hint': 'середня кнопка',
   // «вкл.» is an abbreviation of «вкладок» and does not agree with the number
   tabCount: { one: '{count} вкл.', few: '{count} вкл.', many: '{count} вкл.', other: '{count} вкл.' },
@@ -67,7 +70,7 @@ export const sessions: SessionsArea = {
   'children.expand': 'Показати відкриті нею сесії',
   'permission.aria': 'Запит дозволу в {tab}',
   'permission.title':
-    '{tab} просить дозволу на {tool}. Відповідайте тут або в терміналі: зараховується перша відповідь.',
+    '{tab} просить дозволу на {tool}. Відповідайте тут: у терміналі запиту немає, поки висить ця картка.',
   'permission.allow': 'Дозволити',
   'permission.deny': 'Заборонити',
 }
